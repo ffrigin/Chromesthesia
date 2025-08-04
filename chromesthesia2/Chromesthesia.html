@@ -1,0 +1,236 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<title>Chromesthesia.java</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<style type="text/css">
+<!--
+body {color: #000000; background-color: #ffffff; font-family: Monospaced}
+pre {color: #000000; background-color: #ffffff; font-family: Monospaced}
+table {color: #000000; background-color: #e9e8e2; font-family: Monospaced}
+.ST2 {font-family: Monospaced; font-weight: bold; font-style: italic}
+.ST3 {font-family: Monospaced; font-style: italic}
+.ST4 {color: #009900; font-family: Monospaced; font-style: italic}
+.ST0 {color: #969696; font-family: Monospaced; font-weight: bold}
+.ST1 {font-family: Monospaced; font-weight: bold}
+.comment {color: #969696}
+.ST5 {color: #009900}
+.literal {color: #0000e6}
+.string {color: #ce7b00}
+-->
+</style>
+</head>
+<body>
+<table width="100%"><tr><td align="center">/home/ffrigin/NetBeansProjects/CS1/src/chromesthesia2/Chromesthesia.java</td></tr></table>
+<pre>
+  1 <span class="comment">/*</span>
+  2 <span class="comment">*This program interprets melodic lines given in ABC notation as a</span>
+  3 <span class="comment">*chromesthete might.</span>
+  4 <span class="comment">*</span>
+  5 <span class="comment">*A Pitch class will be defined, and will take center stage in the</span>
+  6 <span class="comment">*processing.</span>
+  7 <span class="comment">*</span>
+  8 <span class="comment">*Interpreting a melody in ABC notation will amount to flashing</span>
+  9 <span class="comment">*colored rectangles for prescribed durations, while sounding</span>
+ 10 <span class="comment">*the pitch! The color of the rectangle will correspond to pitch</span>
+ 11 <span class="comment">*class. The duration will correspond to the duration of the note.</span>
+ 12 <span class="comment">*</span>
+ 13 <span class="comment">*For this first version of the program, the duration will beheld</span>
+ 14 <span class="comment">*constant at 1 beat.</span>
+ 15 <span class="comment">*</span>
+ 16 <span class="comment">*Three sorts of images will appear on the screen, the chromesthetic</span>
+ 17 <span class="comment">*output box, a text input box, and an error message box.Simplicity</span>
+ 18 <span class="comment">*of design is rendered by permitting only one box to be on the screen</span>
+ 19 <span class="comment">*at a time.</span>
+ 20 <span class="comment">*</span>
+ 21 <span class="comment">*ABC represents notes in a manner consistent with these examples:</span>
+ 22 <span class="comment">*C,D,E,CDEcde</span>
+ 23 <span class="comment">*</span>
+ 24 <span class="comment">*Google ABC music representation if you would like to know more about it.</span>
+ 25 <span class="comment"> */</span>
+ 26 <span class="literal">package</span> chromesthesia2;
+ 27 
+ 28 <span class="literal">import</span> java.util.ArrayList;
+ 29 <span class="literal">import</span> java.util.Scanner;
+ 30 <span class="literal">import</span> java.util.logging.Level;
+ 31 <span class="literal">import</span> java.util.logging.Logger;
+ 32 <span class="literal">import</span> javax.swing.JOptionPane;
+ 33 <span class="literal">import</span> javax.swing.SwingUtilities;
+ 34 <span class="literal">import</span> painter.SPainter;
+ 35 
+ 36 <span class="comment">/**</span>
+ 37 <span class="comment"> *</span>
+ 38 <span class="comment"> * </span><span class="ST0">@author</span> <span class="comment">ffrigin</span>
+ 39  <span class="comment">*/</span>
+ 40 <span class="literal">public</span> <span class="literal">class</span> <span class="ST1">Chromesthesia</span> {
+ 41 <span class="comment">// INFRASTRUCTURE FOR THE PROGRAM -- LAUNCHING A &quot;GRAPHICS&quot; THREAD</span>
+ 42 
+ 43     <span class="literal">public</span> <span class="literal">static</span> <span class="literal">void</span> <span class="ST2">main</span>(String[] args) {
+ 44         SwingUtilities.<span class="ST3">invokeLater</span>(<span class="literal">new</span> ThreadForGUI());
+ 45     }
+ 46 
+ 47     <span class="literal">private</span> <span class="literal">static</span> <span class="literal">class</span> <span class="ST2">ThreadForGUI</span> <span class="literal">implements</span> Runnable {
+ 48 
+ 49         @Override
+ 50         <span class="literal">public</span> <span class="literal">void</span> <span class="ST1">run</span>() {
+ 51             <span class="literal">new</span> Chromesthesia();
+ 52         }
+ 53     }
+ 54 
+ 55     <span class="literal">public</span> <span class="ST1">Chromesthesia</span>() {
+ 56         <span class="ST3">interpreter</span>();
+ 57     }
+ 58 <span class="comment">// FEATURED VARIABLES</span>
+ 59     <span class="literal">private</span> <span class="literal">static</span> SPainter <span class="ST4">miro</span>;
+ 60     <span class="literal">private</span> <span class="literal">static</span> Pitch[] <span class="ST4">pitches</span>;
+ 61     <span class="literal">private</span> <span class="literal">static</span> String <span class="ST4">melody</span>;
+ 62 <span class="comment">// THE INTERPRETER</span>
+ 63 
+ 64     <span class="literal">public</span> <span class="literal">static</span> <span class="literal">void</span> <span class="ST2">interpreter</span>() {
+ 65         <span class="ST3">initialization</span>(); <span class="comment">// miro and pitches</span>
+ 66         <span class="literal">while</span> (<span class="literal">true</span>) {
+ 67             String input = <span class="ST3">getInput</span>();
+ 68             <span class="literal">if</span> (input.equalsIgnoreCase(<span class="string">&quot;</span><span class="string">EXIT</span><span class="string">&quot;</span>)) {
+ 69                 <span class="literal">break</span>;
+ 70             } <span class="literal">else</span> <span class="literal">if</span> (input.equalsIgnoreCase(<span class="string">&quot;</span><span class="string">AGAIN</span><span class="string">&quot;</span>)) {
+ 71                 <span class="literal">if</span> (<span class="ST4">melody</span> == <span class="literal">null</span>) {
+ 72                     <span class="ST4">miro</span>.setVisible(<span class="literal">false</span>);
+ 73                     <span class="ST3">showErrorMessage</span>(<span class="string">&quot;</span><span class="string">### NO PREVIOUS MELODY FOUND</span><span class="string">&quot;</span>);
+ 74                 } <span class="literal">else</span> {
+ 75                     <span class="literal">try</span> {
+ 76                         <span class="ST3">playMelody</span>(<span class="ST4">melody</span>, <span class="ST4">pitches</span>);
+ 77                     } <span class="literal">catch</span> (Exception ex) {
+ 78                         <span class="ST3">showErrorMessage</span>(ex.toString());
+ 79                     }
+ 80                 }
+ 81             } <span class="literal">else</span> {
+ 82                 <span class="literal">try</span> {
+ 83                     <span class="ST4">melody</span> = input;
+ 84                     <span class="ST3">playMelody</span>(<span class="ST4">melody</span>, <span class="ST4">pitches</span>);
+ 85                 } <span class="literal">catch</span> (Exception ex) {
+ 86                     <span class="ST3">showErrorMessage</span>(ex.toString());
+ 87                 }
+ 88             }
+ 89         }
+ 90 
+ 91         <span class="ST3">cleanup</span>(); <span class="comment">// miro has to go</span>
+ 92     }
+ 93 <span class="comment">// METHODS PERTAINING TO THE CHROMESTHETIC PITCHES</span>
+ 94 
+ 95     <span class="literal">private</span> <span class="literal">static</span> Pitch[] <span class="ST2">establishPitches</span>(SPainter painter) {
+ 96         Pitch[] pitches = <span class="literal">new</span> Pitch[21];
+ 97         Pitch pitchMiddleC = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">C</span><span class="string">&quot;</span>, painter);
+ 98         pitches[0] = pitchMiddleC;
+ 99         Pitch pitchLowC = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">C,</span><span class="string">&quot;</span>, painter);
+100         pitches[1] = pitchLowC;
+101         Pitch pitchHighC = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">c</span><span class="string">&quot;</span>, painter);
+102         pitches[2] = pitchHighC;
+103         Pitch pitchMiddleD = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">D</span><span class="string">&quot;</span>, painter);
+104         pitches[3] = pitchMiddleD;
+105         Pitch pitchLowD = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">D,</span><span class="string">&quot;</span>, painter);
+106         pitches[4] = pitchLowD;
+107         Pitch pitchHighD = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">d</span><span class="string">&quot;</span>, painter);
+108         pitches[5] = pitchHighD;
+109         Pitch pitchMiddleE = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">E</span><span class="string">&quot;</span>, painter);
+110         pitches[6] = pitchMiddleE;
+111         Pitch pitchLowE = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">E,</span><span class="string">&quot;</span>, painter);
+112         pitches[7] = pitchLowE;
+113         Pitch pitchHighE = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">e</span><span class="string">&quot;</span>, painter);
+114         pitches[8] = pitchHighE;
+115         Pitch pitchMiddleF = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">F</span><span class="string">&quot;</span>, painter);
+116         pitches[9] = pitchMiddleF;
+117         Pitch pitchLowF = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">F,</span><span class="string">&quot;</span>, painter);
+118         pitches[10] = pitchLowF;
+119         Pitch pitchHighF = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">f</span><span class="string">&quot;</span>, painter);
+120         pitches[11] = pitchHighF;
+121         Pitch pitchMiddleG = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">G</span><span class="string">&quot;</span>, painter);
+122         pitches[12] = pitchMiddleG;
+123         Pitch pitchLowG = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">G,</span><span class="string">&quot;</span>, painter);
+124         pitches[13] = pitchLowG;
+125         Pitch pitchHighG = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">g</span><span class="string">&quot;</span>, painter);
+126         pitches[14] = pitchHighG;
+127         Pitch pitchMiddleA = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">A</span><span class="string">&quot;</span>, painter);
+128         pitches[15] = pitchMiddleA;
+129         Pitch pitchLowA = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">A,</span><span class="string">&quot;</span>, painter);
+130         pitches[16] = pitchLowA;
+131         Pitch pitchHighA = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">a</span><span class="string">&quot;</span>, painter);
+132         pitches[17] = pitchHighA;
+133         Pitch pitchMiddleB = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">B</span><span class="string">&quot;</span>, painter);
+134         pitches[18] = pitchMiddleB;
+135         Pitch pitchLowB = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">B,</span><span class="string">&quot;</span>, painter);
+136         pitches[19] = pitchLowB;
+137         Pitch pitchHighB = <span class="literal">new</span> Pitch(<span class="string">&quot;</span><span class="string">b</span><span class="string">&quot;</span>, painter);
+138         pitches[20] = pitchHighB;
+139         <span class="literal">return</span> pitches;
+140     }
+141 
+142     <span class="literal">private</span> <span class="literal">static</span> Pitch <span class="ST2">find</span>(String token, Pitch[] pitches) <span class="literal">throws</span> Exception {
+143         <span class="literal">for</span> (<span class="literal">int</span> i = 0; i &lt; pitches.<span class="ST5">length</span>; i = i + 1) {
+144             Pitch pitch = pitches[i];
+145             <span class="literal">if</span> (pitch.abcName().equals(token)) {
+146                 <span class="literal">return</span> pitch;
+147             }
+148         }
+149         <span class="literal">throw</span> <span class="literal">new</span> Exception(<span class="string">&quot;</span><span class="string">### PITCH </span><span class="string">&quot;</span> + token + <span class="string">&quot;</span><span class="string"> NOT FOUND</span><span class="string">&quot;</span>);
+150 
+151     }
+152 
+153     <span class="literal">private</span> <span class="literal">static</span> <span class="literal">void</span> <span class="ST2">display</span>(Pitch[] pitches) {
+154         <span class="literal">for</span> (<span class="literal">int</span> i = 0; i &lt; pitches.<span class="ST5">length</span>; i = i + 1) {
+155             System.<span class="ST4">out</span>.println(pitches[i].toString());
+156         }
+157     }
+158 
+159     <span class="literal">private</span> <span class="literal">static</span> <span class="literal">void</span> <span class="ST2">playMelody</span>(String melody, Pitch[] pitches) <span class="literal">throws</span> Exception {
+160         Scanner scanner = <span class="literal">new</span> Scanner(melody);
+161         <span class="literal">while</span> (scanner.hasNext()) {
+162             String token = scanner.next();
+163             String pitchName;
+164             String duration = <span class="string">&quot;&quot;</span>;
+165             <span class="literal">if</span> (token.indexOf(<span class="string">&quot;</span><span class="string">,</span><span class="string">&quot;</span>) &lt; 0) {
+166                 pitchName = token.substring(0, 1);
+167                 duration = token.substring(1);
+168             } <span class="literal">else</span> {
+169                 pitchName = token.substring(0, 2);
+170                 duration = token.substring(2);
+171             }
+172             <span class="literal">if</span> (duration.length() == 0) {
+173                 duration = <span class="string">&quot;</span><span class="string">1</span><span class="string">&quot;</span>;
+174             }
+175             Pitch pitch = <span class="ST3">find</span>(pitchName, pitches);
+176             pitch.play(duration);
+177         }
+178     }
+179 
+180 <span class="comment">// INITIALIZATION, CLEANUP, GETTING INPUT, ERROR MESSAGING</span>
+181     <span class="literal">static</span> <span class="literal">private</span> <span class="literal">void</span> <span class="ST2">showErrorMessage</span>(String message) {
+182         <span class="ST4">miro</span>.setVisible(<span class="literal">false</span>);
+183         JOptionPane.<span class="ST3">showMessageDialog</span>(<span class="literal">null</span>, message);
+184     }
+185 
+186     <span class="literal">private</span> <span class="literal">static</span> <span class="literal">void</span> <span class="ST2">initialization</span>() {
+187 <span class="comment">// ESTABLISH THE PAINTER AND GIVE IT A SUBSTANTIAL BRUSH WIDTH</span>
+188         <span class="ST4">miro</span> = <span class="literal">new</span> SPainter(<span class="string">&quot;</span><span class="string">Chromesthesia</span><span class="string">&quot;</span>, 500, 500);
+189         <span class="ST4">miro</span>.setVisible(<span class="literal">false</span>);
+190         <span class="ST4">miro</span>.setBrushWidth(7);
+191 <span class="comment">// ESTABLISH THE CHROMESTITIC PITCH CLASS OBJECTS</span>
+192         <span class="ST4">pitches</span> = <span class="ST3">establishPitches</span>(<span class="ST4">miro</span>);
+193         <span class="ST3">display</span>(<span class="ST4">pitches</span>);
+194     }
+195 
+196     <span class="literal">private</span> <span class="literal">static</span> String <span class="ST2">getInput</span>() {
+197         <span class="ST4">miro</span>.setVisible(<span class="literal">false</span>);
+198         String label = <span class="string">&quot;</span><span class="string">Please enter a melody in ABC notation, or EXIT ...     </span><span class="string">&quot;</span>;
+199         String input = JOptionPane.<span class="ST3">showInputDialog</span>(<span class="literal">null</span>, label);
+200         <span class="ST4">miro</span>.setVisible(<span class="literal">true</span>);
+201         <span class="ST4">miro</span>.pause(100);        
+202         <span class="literal">return</span> input;
+203     }
+204 
+205     <span class="literal">static</span> <span class="literal">private</span> <span class="literal">void</span> <span class="ST2">cleanup</span>() {
+206         System.<span class="ST3">exit</span>(0);
+207     }
+208 }
+209 
+</pre></body>
+</html>

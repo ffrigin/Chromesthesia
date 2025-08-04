@@ -1,0 +1,184 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<title>Pitch.java</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<style type="text/css">
+<!--
+body {color: #000000; background-color: #ffffff; font-family: Monospaced}
+pre {color: #000000; background-color: #ffffff; font-family: Monospaced}
+table {color: #000000; background-color: #e9e8e2; font-family: Monospaced}
+.ST5 {font-family: Monospaced; font-weight: bold; font-style: italic}
+.ST3 {color: #009900; font-family: Monospaced; font-style: italic}
+.ST4 {font-family: Monospaced; font-style: italic}
+.ST0 {color: #969696; font-family: Monospaced; font-weight: bold}
+.ST1 {font-family: Monospaced; font-weight: bold}
+.comment {color: #969696}
+.ST2 {color: #009900}
+.literal {color: #0000e6}
+.string {color: #ce7b00}
+-->
+</style>
+</head>
+<body>
+<table width="100%"><tr><td align="center">/home/ffrigin/NetBeansProjects/CS1/src/chromesthesia2/Pitch.java</td></tr></table>
+<pre>
+  1 <span class="comment">/*</span>
+  2 <span class="comment">*The Pitch class models the pitch of a note in a manner that will facilitate</span>
+  3 <span class="comment">*the chromesthetic processing of the pitch. A Pitch object will have five</span>
+  4 <span class="comment">*properties:</span>
+  5 <span class="comment">*-String name|ABC notation pitch name</span>
+  6 <span class="comment">*-SPainter painter|the painting agent</span>
+  7 <span class="comment">*-Note note|a note that will be set to the pitch corresponding to the</span>
+  8 <span class="comment">*ABC notation pitch name</span>
+  9 <span class="comment">*-SRectangle box|an SRectangle object that will chromesthetically</span>
+ 10 <span class="comment">*represent the pitch</span>
+ 11 <span class="comment">*-Color color|the color associated with the pitch for the presumed</span>
+ 12 <span class="comment">*chromesthete</span>
+ 13 <span class="comment"> */</span>
+ 14 <span class="literal">package</span> chromesthesia2;
+ 15 
+ 16 <span class="literal">import</span> java.awt.Color;
+ 17 <span class="literal">import</span> note.SNote;
+ 18 <span class="literal">import</span> painter.SPainter;
+ 19 <span class="literal">import</span> shapes.SRectangle;
+ 20 
+ 21 <span class="comment">/**</span>
+ 22 <span class="comment"> *</span>
+ 23 <span class="comment"> * </span><span class="ST0">@author</span> <span class="comment">ffrigin</span>
+ 24  <span class="comment">*/</span>
+ 25 <span class="literal">public</span> <span class="literal">class</span> <span class="ST1">Pitch</span> {
+ 26 <span class="comment">// INSTANCE VARIABLES</span>
+ 27 
+ 28     <span class="literal">private</span> String <span class="ST2">abcName</span>;
+ 29     <span class="literal">private</span> SPainter <span class="ST2">painter</span>;
+ 30     <span class="literal">private</span> SRectangle <span class="ST2">box</span>;
+ 31     <span class="literal">private</span> SNote <span class="ST2">note</span>;
+ 32     <span class="literal">private</span> Color <span class="ST2">color</span>;
+ 33 
+ 34     <span class="literal">public</span> <span class="ST1">Pitch</span>(String abcName, SPainter painter) {
+ 35         <span class="literal">this</span>.<span class="ST2">abcName</span> = abcName;
+ 36         <span class="literal">this</span>.<span class="ST2">painter</span> = painter;
+ 37         <span class="literal">this</span>.<span class="ST2">box</span> = <span class="literal">new</span> SRectangle(painter.<span class="ST2">painterHeight</span> - 50, painter.<span class="ST2">painterWidth</span> - 50);
+ 38         <span class="literal">this</span>.<span class="ST2">note</span> = createNoteForThisPitch(abcName);
+ 39         <span class="literal">this</span>.<span class="ST2">color</span> = getPitchClassColor(abcName.substring(0, 1).toUpperCase());
+ 40     }
+ 41 
+ 42     <span class="literal">public</span> String <span class="ST1">toString</span>() {
+ 43         <span class="literal">return</span> <span class="string">&quot;</span><span class="string">[ </span><span class="string">&quot;</span> + <span class="ST2">abcName</span> + <span class="string">&quot;</span><span class="string">|</span><span class="string">&quot;</span> + <span class="ST2">note</span>.degree() + <span class="string">&quot;</span><span class="string">|</span><span class="string">&quot;</span> + <span class="ST2">color</span> + <span class="string">&quot;</span><span class="string"> ]</span><span class="string">&quot;</span>;
+ 44     }
+ 45 
+ 46     <span class="literal">public</span> String <span class="ST1">abcName</span>() {
+ 47         <span class="literal">return</span> <span class="ST2">abcName</span>;
+ 48     }
+ 49 
+ 50     <span class="literal">private</span> SNote <span class="ST1">createNoteForThisPitch</span>(String abcPitchClassName) {
+ 51         SNote note = <span class="literal">new</span> SNote();
+ 52         <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">C</span><span class="string">&quot;</span>)) {
+ 53             <span class="comment">// nothing to do</span>
+ 54         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">C,</span><span class="string">&quot;</span>)) {
+ 55             note.lp(7);
+ 56         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">c</span><span class="string">&quot;</span>)) {
+ 57             note.rp(7);
+ 58         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">D</span><span class="string">&quot;</span>)) {
+ 59             note.rp(1);
+ 60         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">D,</span><span class="string">&quot;</span>)) {
+ 61             note.lp(6);
+ 62         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">d</span><span class="string">&quot;</span>)) {
+ 63             note.rp(8);
+ 64         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">E</span><span class="string">&quot;</span>)) {
+ 65             note.rp(2);
+ 66         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">E,</span><span class="string">&quot;</span>)) {
+ 67             note.lp(5);
+ 68         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">e</span><span class="string">&quot;</span>)) {
+ 69             note.rp(9);
+ 70         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">F</span><span class="string">&quot;</span>)) {
+ 71             note.rp(3);
+ 72         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">F,</span><span class="string">&quot;</span>)) {
+ 73             note.lp(6);
+ 74         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">f</span><span class="string">&quot;</span>)) {
+ 75             note.rp(10);
+ 76         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">G</span><span class="string">&quot;</span>)) {
+ 77             note.rp(4);
+ 78         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">G,</span><span class="string">&quot;</span>)) {
+ 79             note.lp(7);
+ 80         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">g</span><span class="string">&quot;</span>)) {
+ 81             note.rp(11);
+ 82         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">A</span><span class="string">&quot;</span>)) {
+ 83             note.rp(5);
+ 84         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">A,</span><span class="string">&quot;</span>)) {
+ 85             note.lp(8);
+ 86         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">a</span><span class="string">&quot;</span>)) {
+ 87             note.rp(12);
+ 88         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">B</span><span class="string">&quot;</span>)) {
+ 89             note.rp(6);
+ 90         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">B,</span><span class="string">&quot;</span>)) {
+ 91             note.lp(9);
+ 92         } <span class="literal">else</span> <span class="literal">if</span> (abcPitchClassName.equals(<span class="string">&quot;</span><span class="string">b</span><span class="string">&quot;</span>)) {
+ 93             note.rp(13);
+ 94         }
+ 95         <span class="literal">return</span> note;
+ 96     }
+ 97 
+ 98     <span class="literal">private</span> Color <span class="ST1">getPitchClassColor</span>(String letter) {
+ 99         <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">C</span><span class="string">&quot;</span>)) {
+100             <span class="literal">return</span> <span class="literal">new</span> Color(127, 0, 127);
+101         } <span class="literal">else</span> <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">D</span><span class="string">&quot;</span>)) {
+102             <span class="literal">return</span> <span class="literal">new</span> Color(255, 255, 0);
+103         } <span class="literal">else</span> <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">E</span><span class="string">&quot;</span>)) {
+104             <span class="literal">return</span> <span class="literal">new</span> Color(255, 0, 0);
+105         } <span class="literal">else</span> <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">F</span><span class="string">&quot;</span>)) {
+106             <span class="literal">return</span> <span class="literal">new</span> Color(255, 127, 0);
+107         } <span class="literal">else</span> <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">G</span><span class="string">&quot;</span>)) {
+108             <span class="literal">return</span> <span class="literal">new</span> Color(0, 255, 255);
+109         } <span class="literal">else</span> <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">A</span><span class="string">&quot;</span>)) {
+110             <span class="literal">return</span> <span class="literal">new</span> Color(0, 0, 255);
+111         } <span class="literal">else</span> <span class="literal">if</span> (letter.equals(<span class="string">&quot;</span><span class="string">B</span><span class="string">&quot;</span>)) {
+112             <span class="literal">return</span> <span class="literal">new</span> Color(0, 255, 0);
+113         } <span class="literal">else</span> {
+114             <span class="literal">return</span> Color.<span class="ST3">BLACK</span>;
+115         }
+116     }
+117 
+118     <span class="literal">public</span> <span class="literal">void</span> <span class="ST1">play</span>(String d) {
+119         <span class="ST2">painter</span>.setColor(<span class="ST2">color</span>);
+120         <span class="ST2">painter</span>.paint(<span class="ST2">box</span>);
+121         <span class="ST2">painter</span>.setColor(<span class="ST4">randomColor</span>());
+122         <span class="ST2">painter</span>.draw(<span class="ST2">box</span>);
+123         <span class="literal">if</span> (d.equals(<span class="string">&quot;</span><span class="string">1</span><span class="string">&quot;</span>)) {
+124             <span class="ST2">note</span>.play();
+125         } <span class="literal">else</span> <span class="literal">if</span> (d.equals(<span class="string">&quot;</span><span class="string">2</span><span class="string">&quot;</span>)) {
+126             <span class="ST2">note</span>.x2();
+127             <span class="ST2">note</span>.play();
+128             <span class="ST2">note</span>.s2();
+129         } <span class="literal">else</span> <span class="literal">if</span> (d.equals(<span class="string">&quot;</span><span class="string">1/2</span><span class="string">&quot;</span>)) {
+130             <span class="ST2">note</span>.s2();
+131             <span class="ST2">note</span>.play();
+132             <span class="ST2">note</span>.x2();
+133         } <span class="literal">else</span> <span class="literal">if</span> (d.equals(<span class="string">&quot;</span><span class="string">3</span><span class="string">&quot;</span>)) {
+134             <span class="ST2">note</span>.x3();
+135             <span class="ST2">note</span>.play();
+136             <span class="ST2">note</span>.s3(); 
+137         } <span class="literal">else</span> <span class="literal">if</span> (d.equals(<span class="string">&quot;</span><span class="string">1/3</span><span class="string">&quot;</span>)) {
+138             <span class="ST2">note</span>.s3();
+139             <span class="ST2">note</span>.play();
+140             <span class="ST2">note</span>.x3();
+141         } <span class="literal">else</span> <span class="literal">if</span> (d.equals(<span class="string">&quot;</span><span class="string">2/3</span><span class="string">&quot;</span>)) {
+142             <span class="ST2">note</span>.x2();
+143             <span class="ST2">note</span>.s3();
+144             <span class="ST2">note</span>.play();
+145             <span class="ST2">note</span>.x3();
+146             <span class="ST2">note</span>.s2();
+147         }
+148     }
+149 
+150     <span class="literal">private</span> <span class="literal">static</span> Color <span class="ST5">randomColor</span>() {
+151         <span class="literal">int</span> rv = (<span class="literal">int</span>) (Math.<span class="ST4">random</span>() * 256);
+152         <span class="literal">int</span> gv = (<span class="literal">int</span>) (Math.<span class="ST4">random</span>() * 256);
+153         <span class="literal">int</span> bv = (<span class="literal">int</span>) (Math.<span class="ST4">random</span>() * 256);
+154         <span class="literal">return</span> <span class="literal">new</span> Color(rv, gv, bv);
+155     }
+156 }
+157 
+</pre></body>
+</html>
